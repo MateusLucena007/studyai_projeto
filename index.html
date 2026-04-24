@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyAI Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-gray-800 to-black text-white font-sans">
+
+  <!-- Container -->
+  <main class="h-screen flex items-center justify-center">
+
+    <!-- Card -->
+    <div id="app" class="w-full max-w-md bg-gray-900/70 backdrop-blur-xl p-6 rounded-3xl shadow-2xl">
+
+      <!-- HOME -->
+      <div id="home">
+        <h1 class="text-3xl font-bold mb-2">📚 StudyAI</h1>
+        <p class="text-gray-300 mb-6">Seu estudo organizado com IA</p>
+        <button onclick="goTo('onboarding')" class="w-full bg-blue-500 hover:bg-blue-600 transition p-3 rounded-2xl font-semibold">Começar</button>
+      </div>
+
+      <!-- ONBOARDING -->
+      <div id="onboarding" class="hidden">
+        <h2 class="text-xl mb-4">Criar Plano</h2>
+        <input id="materia" placeholder="Matéria" class="w-full mb-2 p-3 rounded-xl bg-gray-800 border border-gray-700">
+        <input id="tempo" type="number" placeholder="Horas/dia" class="w-full mb-4 p-3 rounded-xl bg-gray-800 border border-gray-700">
+        <button onclick="gerarPlano()" class="w-full bg-green-500 hover:bg-green-600 transition p-3 rounded-2xl">Gerar com IA</button>
+      </div>
+
+      <!-- LOADING -->
+      <div id="loading" class="hidden text-center">
+        <div class="animate-spin h-10 w-10 border-4 border-blue-500 border-t-transparent rounded-full mx-auto mb-4"></div>
+        <p>IA montando seu plano...</p>
+      </div>
+
+      <!-- PLANO -->
+      <div id="plano" class="hidden">
+        <h2 class="text-xl mb-4">Seu Plano</h2>
+
+        <div class="mb-4">
+          <div class="h-2 bg-gray-700 rounded-full">
+            <div id="progress" class="h-2 bg-green-500 rounded-full w-0 transition-all"></div>
+          </div>
+          <p class="text-sm mt-1 text-gray-400">Progresso</p>
+        </div>
+
+        <ul id="lista" class="mb-6 space-y-2"></ul>
+
+        <button onclick="concluir()" class="w-full bg-purple-500 hover:bg-purple-600 transition p-3 rounded-2xl">Concluir Dia</button>
+      </div>
+
+      <!-- SUCESSO -->
+      <div id="sucesso" class="hidden text-center">
+        <h2 class="text-2xl mb-2">🔥 Mandou bem!</h2>
+        <p class="text-gray-400">Progresso salvo</p>
+        <button onclick="goTo('plano')" class="mt-4 w-full bg-blue-500 p-3 rounded-2xl">Continuar</button>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    function goTo(id) {
+      document.querySelectorAll('#app > div').forEach(d => d.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function gerarPlano() {
+      const materia = document.getElementById('materia').value;
+      const tempo = document.getElementById('tempo').value;
+
+      if (!materia || !tempo) {
+        alert('Preenche tudo aí');
+        return;
+      }
+
+      goTo('loading');
+
+      setTimeout(() => {
+        const plano = [
+          `📚 ${materia} - ${tempo}h/dia`,
+          '📝 Revisão',
+          '📊 Simulado'
+        ];
+
+        localStorage.setItem('plano', JSON.stringify(plano));
+        renderPlano();
+        goTo('plano');
+      }, 1500);
+    }
+
+    function renderPlano() {
+      const lista = document.getElementById('lista');
+      const plano = JSON.parse(localStorage.getItem('plano')) || [];
+      lista.innerHTML = plano.map(item => `<li class='p-3 bg-gray-800 rounded-xl'>${item}</li>`).join('');
+    }
+
+    function concluir() {
+      let progress = document.getElementById('progress');
+      progress.style.width = '100%';
+      setTimeout(() => goTo('sucesso'), 500);
+    }
+
+    // carregar plano salvo
+    window.onload = () => {
+      if (localStorage.getItem('plano')) {
+        renderPlano();
+        goTo('plano');
+      }
+    }
+  </script>
+
+</body>
+</html>
